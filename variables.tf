@@ -28,6 +28,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.storage_tables : (
+        (can(regex("^[A-Za-z][A-Za-z0-9]{2,62}$", v.name)))
+      )
+    ])
+    error_message = "all of: cannot begin with a numeric character, only alphanumeric characters are allowed and must be between 3 and 63 characters long (1 further check(s) enforced by the provider, not mirrored here)"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_tables : (
         v.acl == null || alltrue([for item in v.acl : (length(item.id) >= 1 && length(item.id) <= 64)])
       )
     ])
@@ -57,6 +65,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
